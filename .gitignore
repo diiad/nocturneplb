@@ -3,3 +3,8 @@
 .DS_Store
 *.log
 *.bak*
+
+# Images envoyées depuis l'admin (propres à chaque serveur)
+img/liens/*
+!img/liens/.gitkeep
+img/site/bloc-*

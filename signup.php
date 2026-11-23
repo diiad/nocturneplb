@@ -110,12 +110,14 @@ if(isset($_SESSION["email"])){
             }
         }
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <div class="container">
+    <a href="/"><img src="/img/NOCTURNE_blanc.png" alt="Nocturne PLB" class="logo-texte"></a>
     <div class="formulaire main">
         <?php require_once 'includes/if_message.php'?>
-        <h1>S'inscrire</h1>
+        <h1>S'<span class="vert">inscrire</span></h1>
         <form action="traitements/signup_verif" id="signupForm" method="POST">
             <div class="form-group">
                 <label for="nom">Nom :</label>
@@ -144,6 +146,7 @@ if(isset($_SESSION["email"])){
                 <div class="Basdepage py-3">
                     <button class="btn-signup mb-2" type="submit">S'inscrire</button>
                     <a href="login" class="text-light">Déjà un compte ? Se connecter</a>
+                    <a href="/" class="text-light opacity-75">← Retour au site</a>
                 </div>
             </div>
         </form>

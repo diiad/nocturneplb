@@ -4,11 +4,29 @@ require_once "includes/global.php";
 require_once "includes/isset_connection.php";
 require_once "includes/bdd.php";
 require_once "includes/only_staff.php";
-$isAdmin = $_SESSION['role'] == 1;
+require_once "includes/csrf.php";
+$isAdmin = est_admin();
+$isSuperAdmin = est_super_admin();
 
 $stmt = $pdo->prepare("SELECT id, nom, prenom, email, phone, commentaire, instagram, role FROM user WHERE id = :id");
 $stmt->execute(['id' => $_GET['id']]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user) {
+    header("Location: users?error=" . urlencode("Utilisateur introuvable."));
+    exit();
+}
+
+// Onglets : profil et rôle réservés aux admins, paiement pour tout le staff
+$sections = $isAdmin
+    ? ['profil' => ['person', 'Profil'], 'role' => ['shield-lock', 'Rôle'], 'paiement' => ['cash-coin', 'Paiement']]
+    : ['paiement' => ['cash-coin', 'Paiement']];
+$sectionActive = isset($sections[$_GET['onglet'] ?? '']) ? $_GET['onglet'] : array_key_first($sections);
+$idUser = (int) $user['id'];
+$nomComplet = ucfirst(strtolower($user['prenom'])) . ' ' . strtoupper($user['nom']);
+$libellesRoles = [0 => 'Adhérent', 2 => 'Gestionnaire', 1 => 'Administrateur', 3 => 'Super admin'];
+// Seul un super admin attribue ou retire le rôle super admin ; personne ne modifie son propre rôle.
+$rolesProposes = $isSuperAdmin ? $libellesRoles : array_diff_key($libellesRoles, [3 => true]);
+$roleModifiable = $idUser !== (int) $_SESSION['id'] && ($isSuperAdmin || !est_super_admin((int) $user['role']));
 ?>
 
 <!DOCTYPE html>
@@ -27,27 +45,25 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
         html,body {
             background-color: #4B4E53;
             background-image: linear-gradient(147deg, #4B4E53 0%, #000000 74%);
+            background-attachment: fixed;
             min-height: 100vh;
             color: white;
         }
-        div,p {
-            font-size: 1.5rem;
-        }
-        .card {
-            box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+        .carte {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: rgba(0, 0, 0, 0.35) 0 5px 15px;
             opacity: 0;
             transform: translateY(20px);
             transition: opacity 0.6s ease, transform 0.6s ease;
         }
-        .card.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        .carte.show { opacity: 1; transform: translateY(0); }
+        .sous-onglets a .bi { margin-right: .35rem; }
         .custom-btn {
-            margin: auto;
-            padding: 10px 20px;
+            display: block;
             width: 100%;
-            max-width: none;
+            padding: .75rem 1.5rem;
             text-align: center;
             background-color: #ffffff20;
             color: white;
@@ -56,152 +72,147 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
             text-decoration: none;
             transition: background-color 0.3s, transform 0.3s;
         }
-
-        .custom-btn:hover {
-            background-color: #ffffff40;
-            transform: scale(1.05);
-        }
-
-        .custom-btn.logout {
-            border-color: #ff5c5c;
-            color: #ff5c5c;
-        }
-
-        .custom-btn.logout:hover {
-            background-color: #ff5c5c20;
-        }
+        .custom-btn:hover { background-color: #ffffff40; transform: scale(1.02); color: white; }
+        .custom-btn.secondaire { border-color: rgba(255, 255, 255, .4); background: transparent; }
+        @media (max-width: 576px) { .carte { padding: 1.25rem; } }
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <?php require_once "includes/nav.php"; ?>
-<div class="container my-5">
-    <?php if ($isAdmin): ?>
-    <h1 style="margin: auto; width: 100%;">Éditer le profil</h1>
-    <?php else: ?>
-    <h1 style="margin: auto; width: 100%;"><?= htmlspecialchars(ucfirst(strtolower($user['prenom'])) . ' ' . strtoupper($user['nom'])) ?></h1>
-    <?php endif; ?>
-    <div class="row mt-5">
-        <?php if ($isAdmin): ?>
-
-        <div class="col-12 col-md-6 mx-auto my-2">
-            <div class="card" style="background-color: rgba(255, 255, 255, 0.1); color: white; padding: 3rem; text-align: center;">
-                <div class="card-body">
-                    <?php require_once 'includes/if_message.php'; ?>
-                    <form action="traitements/update_user" method="post">
-                        <input type="hidden" name="id" value="<?= htmlspecialchars($_GET['id']) ?>">
-                        <div class="mb-3 text-start">
-                            <label for="prenom" class="form-label"><strong>Prénom :</strong></label>
-                            <input type="text" class="form-control" id="prenom" name="prenom" value="<?= htmlspecialchars(ucfirst(strtolower($user['prenom']))) ?>" required readonly>
-                        </div>
-                        <div class="mb-3 text-start">
-                            <label for="nom" class="form-label"><strong>Nom :</strong></label>
-                            <input type="text" class="form-control" id="nom" name="nom" value="<?= htmlspecialchars(strtoupper($user['nom'])) ?>" required readonly>
-                        </div>
-                        <div class="mb-3 text-start">
-                            <label for="email" class="form-label"><strong>Email :</strong></label>
-                            <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($user['email']) ?>" required>
-                        </div>
-                        <div class="mb-3 text-start">
-                            <label for="phone" class="form-label"><strong>Téléphone :</strong></label>
-                            <input type="text" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($user['phone']) ?>">
-                        </div>
-                        <div class="mb-3 text-start">
-                            <label for="instagram" class="form-label"><strong>Instagram :</strong></label>
-                            <input type="text"
-                                   class="form-control"
-                                   id="instagram"
-                                   name="instagram"
-                                   value="<?= htmlspecialchars($user['instagram'] ?? '') ?>">
-                        </div>
-                        <div class="mb-3 text-start">
-                            <label for="commentaire" class="form-label"><strong>Commentaire :</strong></label>
-                            <textarea
-                                    class="form-control"
-                                    id="commentaire"
-                                    name="commentaire"
-                                    rows="3"
-                                    style="resize: vertical;"><?= htmlspecialchars($user['commentaire'] ?? '') ?></textarea>
-                        </div>
-                        <div class="mt-4 d-grid gap-3" style="grid-template-columns: 1fr 1fr;">
-                            <button type="submit" class="custom-btn">Enregistrer</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <h1 class="mt-5">Rôle</h1>
-        <div class="col-12 col-md-6 mx-auto my-4">
-            <div class="card" style="background-color: rgba(255, 255, 255, 0.1); color: white; padding: 3rem; text-align: center;">
-                <div class="card-body">
-                    <form action="traitements/update_role" method="post">
-                        <input type="hidden" name="id" value="<?= htmlspecialchars($_GET['id']) ?>">
-                        <div class="mb-3 text-start">
-                            <label for="role" class="form-label"><strong>Rôle :</strong></label>
-                            <select name="role" id="role" class="form-select form-select-lg" required>
-                                <option value="0" <?= (int) $user['role'] === 0 ? 'selected' : '' ?>>Adhérent</option>
-                                <option value="2" <?= (int) $user['role'] === 2 ? 'selected' : '' ?>>Gestionnaire</option>
-                                <option value="1" <?= (int) $user['role'] === 1 ? 'selected' : '' ?>>Administrateur</option>
-                            </select>
-                        </div>
-                        <div class="mt-4 d-flex flex-column gap-3">
-                            <button type="submit" class="custom-btn w-100" onclick="return confirm('Confirmer le changement de rôle ?');">Changer le rôle</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-        <h1 class="mt-5">Ajouter un paiement</h1>
-        <div class="col-12 col-md-6 mx-auto my-4">
-            <div class="card" style="background-color: rgba(255, 255, 255, 0.1); color: white; padding: 3rem; text-align: center;">
-                <div class="card-body">
-                    <form action="traitements/paiement_verif" method="post">
-                        <?php require_once "includes/if_message.php"; ?>
-                        <div class="mb-3 text-start">
-                            <label for="search" class="form-label"><strong>Adhérent :</strong></label>
-                            <input type="text" class="form-control form-control-lg" name="search" id="search" value="<?= htmlspecialchars($user['phone']) ?>" readonly>
-                        </div>
-                        <div class="mb-3 text-start">
-                            <label for="montant" class="form-label"><strong>Montant :</strong></label>
-                            <input type="text" class="form-control form-control-lg" name="montant" id="montant" placeholder="Montant" required>
-                        </div>
-                        <div class="mb-3 text-start">
-                            <label for="saison_id" class="form-label"><strong>Saison :</strong></label>
-                            <select name="saison_id" id="saison_id" class="form-select form-select-lg" required>
-                                <option value="">Choisir une saison</option>
-                                <?php
-                                $query = $pdo->query("SELECT id, CONCAT(annee_debut, '-', annee_fin) AS nom_saison FROM saison ORDER BY annee_debut DESC");
-                                while ($row = $query->fetch()) {
-                                    echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['nom_saison']) . '</option>';
-                                }
-                                ?>
-                            </select>
-                        </div>
-                        <div class="mt-4 d-flex flex-column gap-3">
-                            <button type="submit" class="custom-btn w-100" style="padding: 1.5rem;">Enregistrer</button>
-
-                            <?php if ($isAdmin): ?>
-                            <a href="show_paiement?user_id=<?= urlencode($user['id']) ?>"
-                               class="custom-btn w-100"
-                               style="padding: 1.5rem; text-align: center;">
-                                Voir tous les paiements
-                            </a>
-                            <?php endif; ?>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+<div class="container my-5" style="max-width: 40rem;">
+    <a href="users" class="d-inline-block mb-3 text-white-50 text-decoration-none">‹ Membres</a>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="mb-0"><?= htmlspecialchars($nomComplet) ?></h1>
+        <span class="badge text-bg-secondary"><?= $libellesRoles[(int) $user['role']] ?? 'Membre' ?></span>
     </div>
+    <p class="opacity-75 mb-4"><?= htmlspecialchars($user['email']) ?><?= $user['phone'] ? ' · ' . htmlspecialchars($user['phone']) : '' ?></p>
+
+    <?php require 'includes/if_message.php'; ?>
+
+    <?php if (count($sections) > 1): ?>
+    <nav class="sous-onglets mb-4" aria-label="Sections">
+        <?php foreach ($sections as $cle => [$icone, $libelle]): ?>
+            <a href="edit_user?id=<?= $idUser ?>&onglet=<?= $cle ?>" data-onglet="<?= $cle ?>"
+               class="<?= $cle === $sectionActive ? 'actif' : '' ?>" <?= $cle === $sectionActive ? 'aria-current="page"' : '' ?>>
+                <i class="bi bi-<?= $icone ?>"></i><?= $libelle ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <?php endif; ?>
+
+    <?php if ($isAdmin): ?>
+    <section class="carte" data-panneau="profil" <?= $sectionActive !== 'profil' ? 'hidden' : '' ?>>
+        <h2 class="h4 mb-3">Éditer le profil</h2>
+        <form action="traitements/update_user" method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= $idUser ?>">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label for="prenom" class="form-label">Prénom</label>
+                    <input type="text" class="form-control" id="prenom" name="prenom" value="<?= htmlspecialchars(ucfirst(strtolower($user['prenom']))) ?>" required readonly>
+                </div>
+                <div class="col-sm-6">
+                    <label for="nom" class="form-label">Nom</label>
+                    <input type="text" class="form-control" id="nom" name="nom" value="<?= htmlspecialchars(strtoupper($user['nom'])) ?>" required readonly>
+                </div>
+                <div class="col-12">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($user['email']) ?>" required>
+                </div>
+                <div class="col-sm-6">
+                    <label for="phone" class="form-label">Téléphone</label>
+                    <input type="text" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($user['phone']) ?>">
+                </div>
+                <div class="col-sm-6">
+                    <label for="instagram" class="form-label">Instagram</label>
+                    <input type="text" class="form-control" id="instagram" name="instagram" value="<?= htmlspecialchars($user['instagram'] ?? '') ?>">
+                </div>
+                <div class="col-12">
+                    <label for="commentaire" class="form-label">Commentaire</label>
+                    <textarea class="form-control" id="commentaire" name="commentaire" rows="3" style="resize: vertical;"><?= htmlspecialchars($user['commentaire'] ?? '') ?></textarea>
+                </div>
+            </div>
+            <button type="submit" class="custom-btn mt-4">Enregistrer</button>
+        </form>
+    </section>
+
+    <section class="carte" data-panneau="role" <?= $sectionActive !== 'role' ? 'hidden' : '' ?>>
+        <h2 class="h4 mb-3">Changer le rôle</h2>
+        <?php if (!$roleModifiable): ?>
+            <p class="mb-0 opacity-75"><?= $idUser === (int) $_SESSION['id'] ? 'Vous ne pouvez pas modifier votre propre rôle.' : 'Seul un super admin peut modifier le rôle d\'un super admin.' ?></p>
+        <?php else: ?>
+        <form action="traitements/update_role" method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= $idUser ?>">
+            <label for="role" class="form-label">Rôle</label>
+            <select name="role" id="role" class="form-select form-select-lg" required>
+                <?php foreach ($rolesProposes as $valeur => $libelle): ?>
+                    <option value="<?= $valeur ?>" <?= (int) $user['role'] === $valeur ? 'selected' : '' ?>><?= $libelle ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="form-text text-white-50 mt-2 mb-0">Gestionnaire : membres et paiements. Administrateur : accès complet (stats, site, journal).<?= $isSuperAdmin ? ' Super admin : comme administrateur, et peut supprimer des éléments du journal.' : '' ?></p>
+            <button type="submit" class="custom-btn mt-4" onclick="return confirm('Confirmer le changement de rôle ?');">Changer le rôle</button>
+        </form>
+        <?php endif; ?>
+    </section>
+    <?php endif; ?>
+
+    <section class="carte" data-panneau="paiement" <?= $sectionActive !== 'paiement' ? 'hidden' : '' ?>>
+        <h2 class="h4 mb-3">Ajouter un paiement</h2>
+        <form action="traitements/paiement_verif" method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="search" value="<?= htmlspecialchars($user['phone']) ?>">
+            <input type="hidden" name="retour_id" value="<?= $idUser ?>">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label for="montant" class="form-label">Montant (€)</label>
+                    <input type="text" inputmode="decimal" class="form-control form-control-lg" name="montant" id="montant" placeholder="0,00" required>
+                </div>
+                <div class="col-sm-6">
+                    <label for="saison_id" class="form-label">Saison</label>
+                    <select name="saison_id" id="saison_id" class="form-select form-select-lg" required>
+                        <?php
+                        $query = $pdo->query("SELECT id, CONCAT(annee_debut, '-', annee_fin) AS nom_saison, active FROM saison ORDER BY annee_debut DESC");
+                        while ($row = $query->fetch()) {
+                            echo '<option value="' . (int) $row['id'] . '"' . ($row['active'] ? ' selected' : '') . '>' . htmlspecialchars($row['nom_saison']) . '</option>';
+                        }
+                        ?>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="custom-btn mt-4">Enregistrer le paiement</button>
+            <?php if ($isAdmin): ?>
+                <a href="show_paiement?user_id=<?= $idUser ?>" class="custom-btn secondaire mt-2">Voir tous les paiements</a>
+            <?php endif; ?>
+        </form>
+    </section>
 </div>
 <?php require_once "includes/footer2.php"; ?>
-</body>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        const cards = document.querySelectorAll(".card");
-        cards.forEach((card, i) => {
-            setTimeout(() => card.classList.add("show"), 200 * i);
+        const panneaux = document.querySelectorAll("[data-panneau]");
+        const montrer = (p) => { p.classList.remove("show"); requestAnimationFrame(() => setTimeout(() => p.classList.add("show"), 20)); };
+        panneaux.forEach((p) => { if (!p.hidden) montrer(p); });
+
+        // Changement d'onglet sans recharger ; l'URL garde l'onglet (retour arrière, rechargement)
+        document.querySelectorAll(".sous-onglets [data-onglet]").forEach((lien) => {
+            lien.addEventListener("click", (e) => {
+                e.preventDefault();
+                const cible = lien.dataset.onglet;
+                document.querySelectorAll(".sous-onglets [data-onglet]").forEach((l) => {
+                    const actif = l === lien;
+                    l.classList.toggle("actif", actif);
+                    actif ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current");
+                });
+                panneaux.forEach((p) => {
+                    p.hidden = p.dataset.panneau !== cible;
+                    if (!p.hidden) montrer(p);
+                });
+                history.replaceState(null, "", lien.href);
+            });
         });
     });
 </script>
+</body>
 </html>

@@ -1,0 +1,141 @@
+/* Nouveau design de l'espace membre (charte Nocturne : Impact majuscules + vert).
+   Chargé en dernier dans le <head> de chaque page pour passer devant les styles inline. */
+:root {
+    --vert: #49a62d;
+    --vert-fonce: #3b8a24;
+    --police-titre: Impact, "Haettenschweiler", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif;
+    --carte-fond: rgba(255, 255, 255, 0.06);
+    --carte-bord: rgba(255, 255, 255, 0.12);
+}
+
+html, body {
+    background-color: #0b0b0d;
+    background-image: linear-gradient(147deg, #3a3d42 0%, #000 70%);
+    background-attachment: fixed;
+    color: #fff;
+}
+/* Les pages fixaient tout le texte à 1.5rem : on revient à une taille lisible */
+div, p { font-size: 1.15rem; }
+
+.vert { color: var(--vert); }
+
+h1, h2, h3, h4, h5, .titre-impact,
+.custom-btn, .btn, .btn-login, .btn-signup, .page-link, label, .form-label {
+    font-family: var(--police-titre);
+    font-weight: 800;
+    font-synthesis: none;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.05; margin-bottom: 1.5rem; }
+h2 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); line-height: 1.1; }
+h3, h4, h5 { line-height: 1.1; }
+label, .form-label { font-size: .95rem; letter-spacing: .05em; color: rgba(255, 255, 255, .8); }
+
+a { color: #fff; }
+a:hover { color: var(--vert); }
+
+/* Cartes */
+.card {
+    background: var(--carte-fond) !important;
+    border: 1px solid var(--carte-bord) !important;
+    border-radius: 1.1rem !important;
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35) !important;
+}
+.card .card-body { color: #fff; }
+
+/* Boutons */
+.custom-btn, .btn-login, .btn-signup {
+    display: inline-block;
+    background: transparent !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, .6) !important;
+    border-radius: 999px !important;
+    padding: .7rem 1.5rem;
+    font-size: 1.05rem;
+    text-decoration: none !important;
+    transition: background-color .2s, border-color .2s, color .2s, transform .2s;
+}
+.custom-btn:hover, .btn-login:hover, .btn-signup:hover {
+    background: var(--vert) !important;
+    border-color: var(--vert) !important;
+    color: #fff !important;
+    transform: none;
+}
+.btn-login, .btn-signup, button[type="submit"].custom-btn {
+    background: var(--vert) !important;
+    border-color: var(--vert) !important;
+}
+.btn-login:hover, .btn-signup:hover, button[type="submit"].custom-btn:hover {
+    background: var(--vert-fonce) !important;
+    border-color: var(--vert-fonce) !important;
+}
+.custom-btn.logout { border-color: #ff5c5c !important; color: #ff5c5c !important; }
+.custom-btn.logout:hover { background: #ff5c5c !important; color: #fff !important; }
+.btn { border-radius: 999px; }
+.btn-light { background: #fff; color: #000; }
+.btn-success, .btn-primary { background: var(--vert); border-color: var(--vert); }
+.btn-success:hover, .btn-primary:hover { background: var(--vert-fonce); border-color: var(--vert-fonce); }
+
+/* Formulaires */
+.form-control, .form-select,
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="url"], input[type="tel"], select, textarea {
+    background-color: rgba(255, 255, 255, .08) !important;
+    border: 1px solid rgba(255, 255, 255, .2) !important;
+    color: #fff !important;
+    border-radius: .7rem !important;
+}
+.form-control::placeholder, input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .45) !important; }
+.form-control:focus, .form-select:focus, input:focus, select:focus, textarea:focus {
+    border-color: var(--vert) !important;
+    box-shadow: 0 0 0 .2rem rgba(73, 166, 45, .3) !important;
+    outline: none;
+}
+select option { background: #111; color: #fff; }
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+.form-check-input:checked { background-color: var(--vert); border-color: var(--vert); }
+
+/* Pagination */
+ul.pagination { background: transparent; width: auto; }
+.pagination .page-link { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .2); color: #fff; font-size: .95rem; }
+.pagination .page-link:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+.pagination .page-item.active .page-link { background: var(--vert); border-color: var(--vert); color: #fff; }
+.pagination .page-item.disabled .page-link { background: transparent; color: rgba(255, 255, 255, .35); }
+
+/* Tableaux */
+.table { --bs-table-bg: transparent; --bs-table-color: #fff; --bs-table-border-color: rgba(255, 255, 255, .12); }
+.table thead th { font-family: var(--police-titre); text-transform: uppercase; font-weight: 800; letter-spacing: .03em; }
+
+/* Messages */
+.alert { border-radius: .9rem; border: 0; }
+.alert-success { background: rgba(73, 166, 45, .2); color: #c9f2bb; }
+.alert-danger { background: rgba(255, 92, 92, .18); color: #ffc9c9; }
+
+/* Pied de page discret */
+.position-footer { color: rgba(255, 255, 255, .5); }
+
+/* Pages de connexion / inscription */
+.logo-texte { height: 2.6rem; width: auto; margin: 2.5rem auto 1rem; display: block; }
+.formulaire { background: rgba(0, 0, 0, .45) !important; border: 1px solid var(--carte-bord); }
+.formulaire h1 { margin-bottom: 1.25rem; }
+.Basdepage a:hover { color: var(--vert) !important; }
+
+/* Pied de page connexion / inscription (includes/footer.php), aligné sur le site public */
+.site-footer-auth { border-top-color: rgba(255, 255, 255, .15) !important; color: rgba(255, 255, 255, .7) !important; }
+.site-footer-auth span { font-size: 1rem; }
+.site-footer-auth a { color: #fff; font-size: 1.2rem; text-decoration: none; }
+.site-footer-auth a:hover { color: var(--vert); }
+
+/* Sous-onglets (section Site de l'admin) */
+.sous-onglets { display: flex; gap: .5rem; flex-wrap: wrap; }
+.sous-onglets a {
+    font-family: var(--police-titre); font-weight: 800; font-synthesis: none; text-transform: uppercase; letter-spacing: .03em;
+    padding: .45rem 1.1rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35);
+    color: rgba(255, 255, 255, .8); text-decoration: none; font-size: .95rem;
+}
+.sous-onglets a:hover { color: #fff; border-color: #fff; }
+.sous-onglets a.actif { background: var(--vert); border-color: var(--vert); color: #fff; }

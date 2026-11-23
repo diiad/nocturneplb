@@ -1,97 +1,87 @@
-nav,ul{
-    list-style: none;
-    text-decoration: none;
-    background: rgba(0, 0, 0, 0.8);
-    width: 100%;
+/* Barre de navigation de l'espace membre (includes/nav.php).
+   Styles limités à .nav-membre : ils ne touchent plus les autres <nav>/<ul> de la page. */
+.nav-membre {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
     display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-around;
-    padding: 0;
-    margin: 0;
-    text-align: center;
-}
-nav{
-    padding: 0;
-}
-nav {
-    background: rgba(0, 0, 0, 0.85);
-}
-
-nav li {
-    background: transparent;
-    width: 70%;
-}
-
-
-@media screen and (max-width: 768px) {
-    nav {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 999;
-        border-radius: 1rem;
-        overflow: hidden;
-        margin-left: auto;
-        margin-right: auto;
-        margin-bottom: 1rem;
-        width: 95%;
-    }
-
-    nav ul {
-        flex-direction: row;
-        justify-content: space-around;
-        border-radius: 1rem;
-    }
-
-    nav li {
-        width: auto;
-        padding: 1rem;
-    }
-}
-
-@media screen and (max-width: 768px) {
-    body {
-        padding-bottom: 70px;
-    }
-}
-
-nav li{
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    border-bottom: 2px solid transparent;
-    transition: border-bottom 0.3s ease;
-    padding: 1rem;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .6rem 1.5rem;
+    /* Translucide comme le header du site vitrine (.site-nav.defile dans css/site.css) */
+    background: rgba(0, 0, 0, .35);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
 }
-
-nav li:hover{
-    border-bottom: 2px solid white;
-}
-nav ul {
+.nav-membre .nav-membre-logo { padding: 0; border: 0; }
+.nav-membre-logo img { height: 30px; width: auto; display: block; }
+.nav-membre ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    margin: 0;
+    padding: 0;
     background: transparent;
 }
+.nav-membre li { margin: 0; padding: 0; }
+.nav-membre a {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .5rem .75rem;
+    color: rgba(255, 255, 255, .75);
+    text-decoration: none;
+    font-family: Impact, "Haettenschweiler", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif;
+    font-weight: 800;
+    font-synthesis: none;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    font-size: 1rem;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+}
+.nav-membre a .bi { font-size: 1.15rem; }
+.nav-membre a:hover { color: #fff; }
+.nav-membre a.actif { color: var(--vert, #49a62d); border-bottom-color: var(--vert, #49a62d); }
 
- .position-footer {
-     position: fixed;
-     z-index: 999;
- }
-
-@media screen and (max-width: 768px) {
-    .position-footer {
-        top: 1rem;
-        right: 1rem;
-        bottom: auto;
-        left: auto;
+/* Mobile : barre d'onglets fixe en bas, logo masqué */
+@media (max-width: 768px) {
+    .nav-membre {
+        position: fixed;
+        top: auto;
+        bottom: .75rem;
+        left: .75rem;
+        right: .75rem;
+        padding: .35rem .25rem;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 1.1rem;
     }
+    .nav-membre .nav-membre-logo { display: none; }
+    .nav-membre ul { width: 100%; justify-content: space-around; gap: 0; }
+    .nav-membre li { flex: 1; }
+    .nav-membre a {
+        flex-direction: column;
+        gap: .15rem;
+        padding: .4rem 0;
+        font-size: .62rem;
+        letter-spacing: .04em;
+        border-bottom: 0;
+        border-radius: .8rem;
+    }
+    .nav-membre a .bi { font-size: 1.3rem; }
+    .nav-membre a.actif { background: rgba(73, 166, 45, .15); }
+    body { padding-bottom: 6rem; }
 }
 
-@media screen and (min-width: 769px) {
-    .position-footer {
-        bottom: 1rem;
-        left: 1rem;
-        top: auto;
-        right: auto;
-    }
+/* Pied de page « © Nocturne-PLB » des pages membre (includes/footer2.php) */
+.position-footer { position: fixed; z-index: 999; }
+@media (max-width: 768px) {
+    .position-footer { display: none; }
+}
+@media (min-width: 769px) {
+    .position-footer { bottom: 1rem; left: 1rem; }
 }

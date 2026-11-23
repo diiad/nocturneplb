@@ -125,6 +125,7 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
         }
 
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <?php require_once "includes/nav.php";?>
@@ -180,7 +181,7 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
                             <?= htmlspecialchars($u['mail']) ?><br>
                             Il reste : <?= number_format($u['reste_a_payer'], 2, ',', ' ') ?> €
                         </p>
-                        <a href="edit_user?id=<?= urlencode($u['id']) ?>" class="btn btn-outline-light btn-sm mt-3"><?= $_SESSION['role'] == 1 ? '✏️ Modifier' : '💸 Ajouter un paiement' ?></a>
+                        <a href="edit_user?id=<?= urlencode($u['id']) ?>" class="btn btn-outline-light btn-sm mt-3"><?= est_admin() ? '✏️ Modifier' : '💸 Ajouter un paiement' ?></a>
                     </div>
                 </div>
             </div>

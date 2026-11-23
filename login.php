@@ -129,14 +129,15 @@ exit();
         margin-bottom: 1rem;
     }
 </style>
-    </head>
+        <link rel="stylesheet" href="/css/theme.css">
+</head>
 <body>
 <div class="container">
-    <img src="img/NOC_O_blanc.png" alt="logo blanc de la nocturne" class="logo mt-5">
+    <a href="/"><img src="/img/NOCTURNE_blanc.png" alt="Nocturne PLB" class="logo-texte"></a>
     <div class="formulaire main">
 
         <?php require_once 'includes/if_message.php'?>
-    <h1>Se connecter</h1>
+    <h1>Se <span class="vert">connecter</span></h1>
 
 
 
@@ -151,6 +152,7 @@ exit();
             <div class="Basdepage py-3">
                 <button class="btn-login mb-2" type="submit">Se connecter</button>
                 <a href="signup" class="text-light">S'inscrire ici</a>
+                <a href="/" class="text-light opacity-75">← Retour au site</a>
             </div>
         </div>
 </div>

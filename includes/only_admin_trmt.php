@@ -1,5 +1,6 @@
 <?php
-if($_SESSION['role'] != 1){
+require_once __DIR__ . '/roles.php';
+if (!est_admin()) {
     header('Location: /dashboard?error=Accès refusé');
     exit();
 }

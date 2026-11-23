@@ -1,6 +1,7 @@
 <?php
-// Accès admin (1) et gestionnaire (2)
-if(!in_array((int) $_SESSION['role'], [1, 2], true)){
+// Accès gestionnaire, admin et super admin
+require_once __DIR__ . '/roles.php';
+if (!est_staff()) {
     header('Location: /dashboard?error=Accès refusé');
     exit();
 }

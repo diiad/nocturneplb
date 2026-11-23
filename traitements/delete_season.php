@@ -1,8 +1,10 @@
 <?php
 session_start();
 require_once '../includes/bdd.php';
+require_once '../includes/activite.php';
+require_once '../includes/roles.php';
 
-if ($_SESSION['role'] != 1) {
+if (!est_admin()) {
     header('Location: ../dashboard?error=action non autorisé');
     exit();
 }
@@ -14,9 +16,11 @@ if (isset($_GET['id'])) {
     $stmtCheck = $pdo->prepare("SELECT active FROM saison WHERE id = ?");
     $stmtCheck->execute([$seasonId]);
     $isActive = $stmtCheck->fetchColumn();
+    $saison = libelle_saison($pdo, $seasonId);
 
     $stmt = $pdo->prepare("DELETE FROM saison WHERE id = ?");
     if ($stmt->execute([$seasonId])) {
+        journaliser($pdo, 'saison_suppression', "Saison $saison supprimée");
         // Si la saison supprimée était active, définir la saison avec le plus grand ID comme active
         if ($isActive == 1) {
             $stmtUpdate = $pdo->prepare("UPDATE saison SET active = 1 WHERE id = (SELECT MAX(id) FROM saison)");

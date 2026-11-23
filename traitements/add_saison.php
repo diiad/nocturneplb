@@ -1,5 +1,9 @@
 <?php
+session_start();
+require_once '../includes/isset_connection.php';
 require_once '../includes/bdd.php';
+require_once '../includes/only_admin_trmt.php';
+require_once '../includes/activite.php';
 
 if (
     isset($_POST['annee_debut'], $_POST['annee_fin'], $_POST['prix']) &&
@@ -25,6 +29,7 @@ if (
 
     $stmt = $pdo->prepare("INSERT INTO saison (annee_debut, annee_fin, prix, active) VALUES (?, ?, ?, ?)");
     $stmt->execute([$annee_debut, $annee_fin, $prix, $active]);
+    journaliser($pdo, 'saison_ajout', "Saison $annee_debut/$annee_fin créée, cotisation " . montant_fr($prix) . ($active ? ' (saison active)' : ''));
 
     header('Location: ../stats');
     exit();
