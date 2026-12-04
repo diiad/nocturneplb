@@ -68,6 +68,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
             background-color: #ff5c5c20;
         }
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <?php require_once "includes/nav.php"; ?>

@@ -15,8 +15,10 @@ $cotisation = $stmt->fetchColumn() ?? 0;
 $heure = date("H");
 $salutation = ($heure >= 6 && $heure < 18) ? "Bonjour" : "Bonsoir";
 
-if($_SESSION['role'] == 1){
-    $salutation = ($heure >= 6 && $heure < 18) ? "Bonjour ADMIN" : "Bonsoir ADMIN";
+require_once "includes/roles.php";
+if(est_admin()){
+    $admin = est_super_admin() ? 'SUPER ADMIN' : 'ADMIN';
+    $salutation = ($heure >= 6 && $heure < 18) ? "Bonjour $admin" : "Bonsoir $admin";
 }
 
 $stmt = $pdo->query("SELECT annee_debut, annee_fin FROM saison WHERE active = 1 LIMIT 1");
@@ -76,11 +78,12 @@ if ($difference < 0) $difference = 0;
         }
 
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <?php require_once "includes/nav.php";?>
 <div class="container my-5">
-<h1><?= $salutation ?> <?= ucfirst(strtolower($_SESSION['prenom'])) ?>, </h1>
+<h1><?= $salutation ?> <span class="vert"><?= htmlspecialchars(ucfirst(strtolower($_SESSION['prenom']))) ?></span>,</h1>
 
 <div class="row mt-5 align-items-stretch h-100">
     <div class="col-12 col-md-6 mx-auto my-2 h-100">

@@ -19,7 +19,9 @@ if (!$user) {
     die('Utilisateur introuvable');
 }
 
-$stmt = $pdo->prepare('SELECT id, montant, date FROM paiement WHERE user_id = ? ORDER BY date DESC');
+$stmt = $pdo->prepare('SELECT p.id, p.montant, p.date, a.prenom AS auteur_prenom, a.nom AS auteur_nom
+                       FROM paiement p LEFT JOIN user a ON a.id = p.ajoute_par
+                       WHERE p.user_id = ? ORDER BY p.date DESC');
 $stmt->execute([$userId]);
 $paiements = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
@@ -184,6 +186,8 @@ $paiements = $stmt->fetchAll(PDO::FETCH_ASSOC);
             }
         }
     </style>
+    <link rel="stylesheet" href="css/nav.css">
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <?php include_once "includes/nav.php"; ?>
@@ -216,6 +220,7 @@ $paiements = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="card-body">
                             <p><strong>Montant :</strong> <?= number_format($p['montant'], 2, ',', ' ') ?> €</p>
                             <p><strong>Date :</strong> <?= htmlspecialchars($p['date']) ?></p>
+                            <p class="mb-0"><strong>Ajouté par :</strong> <?= $p['auteur_prenom'] !== null ? htmlspecialchars(trim($p['auteur_prenom'] . ' ' . $p['auteur_nom'])) : '<span class="opacity-75">inconnu</span>' ?></p>
                         </div>
                     </div>
                 </div>

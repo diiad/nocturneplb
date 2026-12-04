@@ -90,6 +90,7 @@ require_once "includes/only_admin.php";
             }
         }
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <?php require_once "includes/nav.php";?>

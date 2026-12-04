@@ -36,6 +36,25 @@ $prix = $stmt->fetchColumn();
 $prix *= $nbAdherents;
 $montantrecuperable = $prix - $montantCollecte;
 
+// Courbe des inscrits : un adhérent compte à la date de son 1er paiement de la saison, cumulé jour par jour.
+$stmt = $pdo->prepare("
+    SELECT jour, COUNT(*) AS nb FROM (
+        SELECT user_id, MIN(COALESCE(date_paiement, DATE(`date`))) AS jour
+        FROM paiement WHERE saison_id = ? GROUP BY user_id
+    ) premiers
+    GROUP BY jour ORDER BY jour
+");
+$stmt->execute([$saisonId]);
+$courbeInscrits = [];
+$cumul = 0;
+foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+    if (!$courbeInscrits) { // point de départ à 0 la veille, pour que la courbe parte du bas
+        $courbeInscrits[] = ['x' => strtotime($ligne['jour'] . ' -1 day') * 1000, 'y' => 0];
+    }
+    $cumul += (int) $ligne['nb'];
+    $courbeInscrits[] = ['x' => strtotime($ligne['jour']) * 1000, 'y' => $cumul];
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -123,7 +142,10 @@ $montantrecuperable = $prix - $montantCollecte;
         .manage{
             text-decoration: none !important;
         }
+        .graphique { position: relative; height: 320px; }
+        @media (max-width: 576px) { .graphique { height: 240px; } }
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <?php require_once "includes/nav.php";?>
@@ -191,6 +213,18 @@ $montantrecuperable = $prix - $montantCollecte;
                 </div>
             </div>
         <?php } ?>
+        <div class="col-12 my-2">
+            <div class="card" style="background-color: rgba(255, 255, 255, 0.1); color: white; padding: 1.5rem; font-size: 1rem">
+                <div class="card-body p-0">
+                    <p class="card-text mb-3">Évolution du nombre d'inscrits</p>
+                    <?php if ($courbeInscrits): ?>
+                        <div class="graphique"><canvas id="graphInscrits" aria-label="Nombre total d'inscrits par date" role="img"></canvas></div>
+                    <?php else: ?>
+                        <p class="mb-0 opacity-75" style="font-size: 1rem">Aucun inscrit pour cette saison.</p>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
         <div class="col-12 col-md-6 mx-auto my-2 h-100">
             <div class="card h-100 d-flex flex-column justify-content-center" style="background-color: rgba(255, 255, 255, 0.1); color: white; padding: 4rem; text-align: center; font-size: 1rem">
                 <div class="card-body">
@@ -225,6 +259,58 @@ $montantrecuperable = $prix - $montantCollecte;
 
 </div>
 <?php require_once "includes/footer2.php";?>
+<?php if ($courbeInscrits): ?>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const points = <?= json_encode($courbeInscrits) ?>;
+        const jour = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const grille = 'rgba(255, 255, 255, 0.1)';
+        const texte = 'rgba(255, 255, 255, 0.75)';
+        new Chart(document.getElementById('graphInscrits'), {
+            type: 'line',
+            data: {
+                datasets: [{
+                    label: 'Inscrits',
+                    data: points,
+                    stepped: 'after',
+                    borderColor: '#49a62d',
+                    backgroundColor: 'rgba(73, 166, 45, 0.2)',
+                    fill: true,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#49a62d',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => jour(items[0].parsed.x),
+                            label: (item) => item.parsed.y + ' inscrit' + (item.parsed.y > 1 ? 's' : '')
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'linear',
+                        ticks: { color: texte, maxTicksLimit: 8, callback: (v) => jour(v) },
+                        grid: { color: grille }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: texte, precision: 0 },
+                        grid: { color: grille },
+                        title: { display: true, text: "Total d'inscrits", color: texte }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+<?php endif; ?>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         // Animation pour les cards

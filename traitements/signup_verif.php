@@ -1,5 +1,6 @@
 <?php
 require_once '../includes/bdd.php';
+require_once '../includes/activite.php';
 
 $nom = $_POST['nom'] ?? '';
 $prenom = $_POST['prenom'] ?? '';
@@ -153,6 +154,8 @@ try {
 }
 
 if ($ok) {
+    $nouvelId = (int) $pdo->lastInsertId();
+    journaliser($pdo, 'inscription', "Nouvelle inscription : $prenom $nom", $nouvelId, "$prenom $nom");
     header("Location: ../login?success=Inscription réussie, veuillez vous connecter.");
     exit();
 } else {

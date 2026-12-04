@@ -4,9 +4,14 @@ require_once "../includes/global.php";
 require_once "../includes/isset_connection.php";
 require_once "../includes/bdd.php";
 require_once "../includes/only_admin_trmt.php";
+require_once "../includes/csrf.php";
 
 if (!isset($_POST['id']) || empty($_POST['id'])) {
     header("Location: ../users?error=Utilisateur introuvable.");
+    exit();
+}
+if (!csrf_valide()) {
+    header("Location: ../edit_user?id=" . (int) $_POST['id'] . "&error=" . urlencode('Session expirée, merci de réessayer.'));
     exit();
 }
 
