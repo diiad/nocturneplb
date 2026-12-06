@@ -24,6 +24,7 @@ if ($saisonId) {
     u.instagram AS insta, 
     u.phone AS telephone, 
     u.email AS mail, 
+    u.consent_promo,
     s.prix AS total_a_payer,
     IFNULL(SUM(p.montant), 0) AS total_paye,
     s.prix - IFNULL(SUM(p.montant), 0) AS reste_a_payer
@@ -134,7 +135,7 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
 
     <div class="card mb-4" style="background-color: rgba(255, 255, 255, 0.08); color: white; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.12)">
         <div class="row g-3 align-items-end">
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-md-4">
                 <label for="searchInput" class="form-label">Recherche</label>
                 <input id="searchInput" type="text" class="form-control" placeholder="Nom, prénom, insta, email, téléphone…">
             </div>
@@ -149,6 +150,15 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
             </div>
 
             <div class="col-12 col-md-3">
+                <label for="promoFilter" class="form-label">Communications promo</label>
+                <select id="promoFilter" class="form-select">
+                    <option value="all" selected>Tous</option>
+                    <option value="oui">A accepté</option>
+                    <option value="non">N'a pas accepté</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-2">
                 <label for="amountFilter" class="form-label">Reste (max)</label>
                 <input id="amountFilter" type="number" step="0.01" min="0" class="form-control" placeholder="ex: 50">
             </div>
@@ -171,6 +181,7 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
                      data-email="<?= htmlspecialchars(mb_strtolower((string)$u['mail'])) ?>"
                      data-phone="<?= htmlspecialchars(preg_replace('/\s+/', '', (string)$u['telephone'])) ?>"
                      data-reste="<?= htmlspecialchars((string)$u['reste_a_payer']) ?>"
+                     data-promo="<?= !empty($u['consent_promo']) ? 'oui' : 'non' ?>"
                      style="background-color: rgba(255, 255, 255, 0.1); color: white; padding: 2rem; text-align: center; font-size: 1rem">
                     <div class="card-body">
                         <p class="card-text">
@@ -180,6 +191,7 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
                             <?= htmlspecialchars($u['telephone']) ?><br>
                             <?= htmlspecialchars($u['mail']) ?><br>
                             Il reste : <?= number_format($u['reste_a_payer'], 2, ',', ' ') ?> €
+                            <?php if (!empty($u['consent_promo'])): ?><br><span class="badge text-bg-success mt-2">Accepte les communications promo</span><?php endif; ?>
                         </p>
                         <a href="edit_user?id=<?= urlencode($u['id']) ?>" class="btn btn-outline-light btn-sm mt-3"><?= est_admin() ? '✏️ Modifier' : '💸 Ajouter un paiement' ?></a>
                     </div>
@@ -210,6 +222,7 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
         const searchInput = document.getElementById('searchInput');
         const statusFilter = document.getElementById('statusFilter');
         const amountFilter = document.getElementById('amountFilter');
+        const promoFilter = document.getElementById('promoFilter');
         const resetBtn = document.getElementById('resetFilters');
         const visibleCount = document.getElementById('visibleCount');
 
@@ -227,6 +240,7 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
         function applyFilters() {
             const q = normalize(searchInput ? searchInput.value : '');
             const st = statusFilter ? statusFilter.value : 'all';
+            const promo = promoFilter ? promoFilter.value : 'all';
             const maxResteRaw = amountFilter ? amountFilter.value : '';
             const maxReste = maxResteRaw !== '' ? Number(maxResteRaw) : null;
 
@@ -253,7 +267,9 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
                     matchAmount = reste <= maxReste;
                 }
 
-                const ok = matchQ && matchStatus && matchAmount;
+                const matchPromo = promo === 'all' || card.dataset.promo === promo;
+
+                const ok = matchQ && matchStatus && matchAmount && matchPromo;
                 if (ok) matchedCols.push(card.closest('.col-12'));
             });
 
@@ -325,11 +341,15 @@ $total = (int) $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
         if (amountFilter) {
             amountFilter.addEventListener('input', applyFilters);
         }
+        if (promoFilter) {
+            promoFilter.addEventListener('change', applyFilters);
+        }
         if (resetBtn) {
             resetBtn.addEventListener('click', () => {
                 if (searchInput) searchInput.value = '';
                 if (statusFilter) statusFilter.value = 'all';
                 if (amountFilter) amountFilter.value = '';
+                if (promoFilter) promoFilter.value = 'all';
                 applyFilters();
             });
         }

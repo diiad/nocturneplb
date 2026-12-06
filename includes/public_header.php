@@ -18,7 +18,7 @@ $menu = [
     'collaborer' => ['collaborer', t('nav.collaborer')],
     'contact' => ['contact', t('nav.contact')],
 ];
-$titre = $menu[$page][1] ?? $site['nom'];
+$titre = $titrePage ?? $menu[$page][1] ?? $site['nom'];
 $libelleEspace = $connecte ? t('nav.mon_espace') : t('nav.espace_membre');
 // Sélecteur FR / EN
 $selecteurLangue = '<div class="choix-langue" role="group" aria-label="' . htmlspecialchars(t('nav.langue')) . '">';

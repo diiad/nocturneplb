@@ -145,9 +145,13 @@ $prenom = mb_convert_case($prenom, MB_CASE_TITLE, 'UTF-8');
 
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-$stmt = $pdo->prepare("INSERT INTO user (nom, prenom, phone, email, password, instagram) VALUES (?, ?, ?, ?, ?, ?)");
+// Consentement promo : uniquement si la case (non cochée par défaut) a été cochée ; on date le choix comme preuve.
+$consentPromo = ($_POST['consent_promo'] ?? '') === '1' ? 1 : 0;
+$maintenant = (new DateTime('now', new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
+
+$stmt = $pdo->prepare("INSERT INTO user (nom, prenom, phone, email, password, instagram, consent_promo, consent_promo_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 try {
-    $ok = $stmt->execute([$nom, $prenom, $phone, $email, $hashedPassword, $instagram]);
+    $ok = $stmt->execute([$nom, $prenom, $phone, $email, $hashedPassword, $instagram, $consentPromo, $consentPromo ? $maintenant : null]);
 } catch (PDOException $e) {
     // Doublon inséré entre les vérifications ci-dessus et l'INSERT
     if ($e->getCode() !== '23000') {

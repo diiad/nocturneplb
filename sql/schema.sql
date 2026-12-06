@@ -106,6 +106,8 @@ CREATE TABLE `user` (
   `instagram` varchar(255) NOT NULL,
   `solde` decimal(10,2) NOT NULL DEFAULT 0.00,
   `commentaire` text DEFAULT NULL,
+  `consent_promo` tinyint(1) NOT NULL DEFAULT 0,
+  `consent_promo_le` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `unique_phone` (`phone`),

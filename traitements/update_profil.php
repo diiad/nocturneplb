@@ -39,6 +39,16 @@ $stmt->execute([
     'id' => $_SESSION['id']
 ]);
 
+// Consentement promo : on ne date que les changements (la date sert de preuve du dernier choix).
+$consentPromo = ($_POST['consent_promo'] ?? '') === '1' ? 1 : 0;
+$stmt = $pdo->prepare("UPDATE user SET consent_promo = :c, consent_promo_le = :le WHERE id = :id AND consent_promo <> :c2");
+$stmt->execute([
+    'c' => $consentPromo,
+    'c2' => $consentPromo,
+    'le' => (new DateTime('now', new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s'),
+    'id' => $_SESSION['id']
+]);
+
 
 $successMessage = urlencode("Profil mis à jour avec succès.");
 header("Location: ../profil?success=$successMessage");

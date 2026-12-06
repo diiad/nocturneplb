@@ -57,7 +57,7 @@ if(isset($_SESSION["email"])){
             flex-direction: column;
             align-items: stretch;
         }
-        input[type="text"], input[type="email"], input[type="password"] {
+        input[type="text"], input[type="tel"], input[type="email"], input[type="password"] {
             width: 100%;
             padding: 0.75rem;
             margin-bottom: 1rem;
@@ -99,6 +99,7 @@ if(isset($_SESSION["email"])){
             }
 
             input[type="text"],
+            input[type="tel"],
             input[type="email"],
             input[type="password"] {
                 padding: 0.5rem;
@@ -142,6 +143,15 @@ if(isset($_SESSION["email"])){
                 <label for="confirm_password">Confirmer le mot de passe :</label>
                 <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirmer le mot de passe" class="toggle" required>
                 <span class="my-1">Afficher le mot de passe</span><br><input type="checkbox" onclick="TogglePassword()" style="height: 2rem;" class="mx-auto">
+
+                <label class="consentement" for="consent_promo">
+                    <input type="checkbox" name="consent_promo" id="consent_promo" value="1">
+                    <span>J'accepte de recevoir les actualités, événements et offres de Nocturne PLB (y compris celles de ses partenaires, envoyées par l'association) par email, SMS ou message Instagram. <em>Facultatif, modifiable à tout moment depuis mon profil.</em></span>
+                </label>
+                <p class="mention-rgpd">
+                    Vos données servent à gérer votre compte et votre adhésion. Elles ne sont ni vendues ni transmises à des tiers.
+                    Vous pouvez y accéder, les corriger ou les supprimer : <a href="/confidentialite" target="_blank">politique de confidentialité</a>.
+                </p>
 
                 <div class="Basdepage py-3">
                     <button class="btn-signup mb-2" type="submit">S'inscrire</button>

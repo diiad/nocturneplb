@@ -1,7 +1,13 @@
 </main>
 <footer class="site-footer">
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-        <span>© <?= date('Y') ?> <?= htmlspecialchars($site['nom']) ?></span>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <span>© <?= date('Y') ?> <?= htmlspecialchars($site['nom']) ?></span>
+            <?php require_once __DIR__ . '/legal.php'; if (mentions_legales_pretes($site)): ?>
+                <a href="mentions-legales" class="lien-legal"><?= htmlspecialchars(t('footer.mentions')) ?></a>
+            <?php endif; ?>
+            <a href="confidentialite" class="lien-legal"><?= htmlspecialchars(t('footer.confidentialite')) ?></a>
+        </div>
         <div class="d-flex align-items-center gap-3">
             <a href="mailto:<?= htmlspecialchars($site['email']) ?>" aria-label="Email"><i class="bi bi-envelope"></i></a>
             <?php foreach ($site['reseaux'] as $icone => [$libelle, $url]): ?>

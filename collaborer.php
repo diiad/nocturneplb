@@ -75,6 +75,10 @@ $val = fn(string $cle) => htmlspecialchars($ancien[$cle] ?? '');
                     </div>
                     <div class="col-12">
                         <button type="submit" class="btn btn-site w-100"><?= htmlspecialchars(t('form.envoyer')) ?></button>
+                        <p class="small opacity-75 mt-3 mb-0">
+                            <?= htmlspecialchars(t('form.rgpd')) ?>
+                            <a href="confidentialite" class="text-reset"><?= htmlspecialchars(t('footer.confidentialite')) ?></a>.
+                        </p>
                     </div>
                 </div>
             </form>

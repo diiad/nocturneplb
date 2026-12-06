@@ -33,6 +33,17 @@ $site = [
         'tiktok' => ['TikTok', 'https://www.tiktok.com/@nocturne_plb'],
     ],
 
+    // Mentions légales et politique de confidentialité (pages mentions-legales et confidentialite).
+    // À COMPLÉTER : un champ vide s'affiche « [à compléter] » sur le site.
+    'legal' => [
+        'association' => '',        // nom officiel déclaré en préfecture
+        'siege' => '',              // adresse du siège social
+        'rna' => '',                // numéro RNA (W…) ; SIRET si l'association en a un
+        'directeur_publication' => '', // en général le ou la président(e)
+        'mise_a_jour' => '2026-12-06', // date de la dernière modification des textes légaux
+        'hebergeur' => 'OVH SAS — 2 rue Kellermann, 59100 Roubaix, France — www.ovhcloud.com',
+    ],
+
     // Collaborer (sponsors, marques, partenaires, collaborations)
     'partenariat_intro' => "Marques, sponsors, partenaires : associez votre image à une **communauté sportive et engagée**.", // À REMPLACER
     'partenariat_offres' => [ // À REMPLACER : ce que l'association propose (titre => texte)

@@ -8,7 +8,7 @@ require_once "includes/csrf.php";
 $isAdmin = est_admin();
 $isSuperAdmin = est_super_admin();
 
-$stmt = $pdo->prepare("SELECT id, nom, prenom, email, phone, commentaire, instagram, role FROM user WHERE id = :id");
+$stmt = $pdo->prepare("SELECT id, nom, prenom, email, phone, commentaire, instagram, role, consent_promo, consent_promo_le FROM user WHERE id = :id");
 $stmt->execute(['id' => $_GET['id']]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$user) {
@@ -87,6 +87,16 @@ $roleModifiable = $idUser !== (int) $_SESSION['id'] && ($isSuperAdmin || !est_su
         <span class="badge text-bg-secondary"><?= $libellesRoles[(int) $user['role']] ?? 'Membre' ?></span>
     </div>
     <p class="opacity-75 mb-4"><?= htmlspecialchars($user['email']) ?><?= $user['phone'] ? ' · ' . htmlspecialchars($user['phone']) : '' ?></p>
+    <p class="mb-4 small">
+        <?php if (!empty($user['consent_promo'])): ?>
+            <span class="badge text-bg-success">Accepte les communications promo</span>
+        <?php else: ?>
+            <span class="badge text-bg-secondary">N'a pas accepté les communications promo</span>
+        <?php endif; ?>
+        <?php if (!empty($user['consent_promo_le'])): ?>
+            <span class="opacity-75">depuis le <?= htmlspecialchars((new DateTime($user['consent_promo_le']))->format('d/m/Y à H:i')) ?></span>
+        <?php endif; ?>
+    </p>
 
     <?php require 'includes/if_message.php'; ?>
 

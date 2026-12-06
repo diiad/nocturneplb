@@ -391,3 +391,11 @@ h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
     .site-nav .nav-langue { padding: .75rem 0 .25rem; border-top: 1px solid rgba(255, 255, 255, .1); margin-top: .5rem; }
     .choix-langue a { font-size: 1rem; padding: .4rem 1rem; }
 }
+
+/* Mentions légales / confidentialité */
+.texte-legal h2 { font-size: 1.25rem; font-weight: 800; margin: 2rem 0 .75rem; }
+.texte-legal p, .texte-legal td { line-height: 1.6; }
+.texte-legal a { color: inherit; text-decoration: underline; }
+.texte-legal .table { --bs-table-bg: transparent; }
+.site-footer .lien-legal { color: inherit; opacity: .7; text-decoration: none; }
+.site-footer .lien-legal:hover { opacity: 1; text-decoration: underline; }

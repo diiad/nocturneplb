@@ -4,7 +4,7 @@ require_once "includes/global.php";
 require_once "includes/isset_connection.php";
 require_once "includes/bdd.php";
 
-$stmt = $pdo->prepare("SELECT nom, prenom, email, phone FROM user WHERE id = :id");
+$stmt = $pdo->prepare("SELECT nom, prenom, email, phone, consent_promo FROM user WHERE id = :id");
 $stmt->execute(['id' => $_SESSION['id']]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 ?>
@@ -97,6 +97,13 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
                             <label for="phone" class="form-label"><strong>Téléphone :</strong></label>
                             <input type="tel" inputmode="tel" autocomplete="tel" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($user['phone']) ?>">
                         </div>
+                        <div class="form-check text-start mb-2">
+                            <input class="form-check-input" type="checkbox" id="consent_promo" name="consent_promo" value="1"<?= !empty($user['consent_promo']) ? ' checked' : '' ?>>
+                            <label class="form-check-label small" for="consent_promo">
+                                J'accepte de recevoir les actualités, événements et offres de Nocturne PLB (y compris celles de ses partenaires, envoyées par l'association) par email, SMS ou message Instagram.
+                            </label>
+                        </div>
+                        <p class="small text-start opacity-75 mb-0">Décochez la case pour ne plus rien recevoir. <a href="/confidentialite" class="text-white">Politique de confidentialité</a></p>
                         <div class="mt-4 d-grid gap-3" style="grid-template-columns: 1fr 1fr;">
                             <button type="submit" class="custom-btn">Enregistrer</button>
                             <a href="profil" class="custom-btn logout">Retour au profil</a>

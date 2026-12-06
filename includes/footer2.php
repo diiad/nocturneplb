@@ -1,1 +1,2 @@
-<footer class="position-footer" style="font-size: 0.5rem">© <?php echo date("Y"); ?> Nocture-PLB</footer>
+<?php require_once __DIR__ . '/legal.php'; $siteLegal = require __DIR__ . '/site.php'; ?>
+<footer class="position-footer" style="font-size: 0.5rem">© <?php echo date("Y"); ?> Nocturne-PLB · <?php if (mentions_legales_pretes($siteLegal)): ?><a href="/mentions-legales" class="text-white-50">Mentions légales</a> · <?php endif; ?><a href="/confidentialite" class="text-white-50">Confidentialité</a></footer>

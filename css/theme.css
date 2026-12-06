@@ -141,3 +141,10 @@ ul.pagination { background: transparent; width: auto; }
 }
 .sous-onglets a:hover { color: #fff; border-color: #fff; }
 .sous-onglets a.actif { background: var(--vert); border-color: var(--vert); color: #fff; }
+
+/* Inscription : consentement promo et mention RGPD */
+.consentement { display: flex; gap: .6rem; align-items: flex-start; text-align: left; font-size: .85rem; line-height: 1.4; margin: 1rem 0 .5rem; cursor: pointer; }
+.consentement input[type="checkbox"] { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; margin-top: .15rem; }
+.consentement em { opacity: .7; }
+.mention-rgpd { font-size: .75rem; opacity: .7; text-align: left; line-height: 1.4; margin: 0; }
+.mention-rgpd a { color: inherit; text-decoration: underline; }
