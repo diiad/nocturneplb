@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/bdd.php';
 require_once '../includes/activite.php';
+require_once '../includes/telephone.php';
 
 $nom = $_POST['nom'] ?? '';
 $prenom = $_POST['prenom'] ?? '';
@@ -74,15 +75,17 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit();
 }
 
-if (!preg_match('/^0[67][0-9]{8}$/', $phone)) {
+$phoneNormalise = normaliser_telephone($phone);
+if ($phoneNormalise === null) {
     setcookie("form_nom", $nom, time() + 60, "/");
     setcookie("form_prenom", $prenom, time() + 60, "/");
     setcookie("form_phone", $phone, time() + 60, "/");
     setcookie("form_email", $email, time() + 60, "/");
     setcookie("form_insta", $instagram, time() + 60, "/");
-    header("Location: ../signup?error=Numéro de téléphone invalide.");
+    header("Location: ../signup?error=" . urlencode("Numéro de téléphone invalide : un mobile français est attendu (ex. 06 12 34 56 78)."));
     exit();
 }
+$phone = $phoneNormalise;
 
 $check = $pdo->prepare("SELECT 1 FROM user WHERE email = ?");
 $check->execute([$email]);

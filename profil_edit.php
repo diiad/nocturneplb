@@ -95,7 +95,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
                         </div>
                         <div class="mb-3 text-start">
                             <label for="phone" class="form-label"><strong>Téléphone :</strong></label>
-                            <input type="text" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($user['phone']) ?>">
+                            <input type="tel" inputmode="tel" autocomplete="tel" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($user['phone']) ?>">
                         </div>
                         <div class="mt-4 d-grid gap-3" style="grid-template-columns: 1fr 1fr;">
                             <button type="submit" class="custom-btn">Enregistrer</button>

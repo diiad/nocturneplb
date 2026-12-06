@@ -122,7 +122,7 @@ $roleModifiable = $idUser !== (int) $_SESSION['id'] && ($isSuperAdmin || !est_su
                 </div>
                 <div class="col-sm-6">
                     <label for="phone" class="form-label">Téléphone</label>
-                    <input type="text" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($user['phone']) ?>">
+                    <input type="tel" inputmode="tel" autocomplete="tel" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($user['phone']) ?>">
                 </div>
                 <div class="col-sm-6">
                     <label for="instagram" class="form-label">Instagram</label>

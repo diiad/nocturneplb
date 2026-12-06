@@ -3,6 +3,7 @@ session_start();
 require_once "../includes/global.php";
 require_once "../includes/isset_connection.php";
 require_once "../includes/bdd.php";
+require_once "../includes/telephone.php";
 
 
 if (!isset($_SESSION['id'])) {
@@ -20,10 +21,14 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !checkdnsrr(substr(strrchr($em
     exit();
 }
 
-if (!empty($phone) && !preg_match('/^(0[6-7])[0-9]{8}$/', $phone)) {
-    $errorString = urlencode("Le numéro de téléphone est invalide.");
-    header("Location: ../profil_edit?error=$errorString");
-    exit();
+if (!empty($phone)) {
+    $phoneNormalise = normaliser_telephone($phone);
+    if ($phoneNormalise === null) {
+        $errorString = urlencode("Le numéro de téléphone est invalide : un mobile français est attendu (ex. 06 12 34 56 78).");
+        header("Location: ../profil_edit?error=$errorString");
+        exit();
+    }
+    $phone = $phoneNormalise;
 }
 
 

@@ -5,6 +5,7 @@ require_once "../includes/isset_connection.php";
 require_once "../includes/bdd.php";
 require_once "../includes/only_admin_trmt.php";
 require_once "../includes/csrf.php";
+require_once "../includes/telephone.php";
 
 if (!isset($_POST['id']) || empty($_POST['id'])) {
     header("Location: ../users?error=Utilisateur introuvable.");
@@ -51,10 +52,12 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit();
 }
 
-if (!preg_match('/^0[67][0-9]{8}$/', $phone)) {
-    header("Location: ../edit_user?id=$id&error=Numéro de téléphone invalide.");
+$phoneNormalise = normaliser_telephone($phone);
+if ($phoneNormalise === null) {
+    header("Location: ../edit_user?id=$id&error=" . urlencode('Numéro de téléphone invalide : un mobile français est attendu (ex. 06 12 34 56 78).'));
     exit();
 }
+$phone = $phoneNormalise;
 
 if (
     filter_var($instagram, FILTER_VALIDATE_EMAIL) ||

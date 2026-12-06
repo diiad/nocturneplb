@@ -127,7 +127,7 @@ if(isset($_SESSION["email"])){
                 <input type="text" name="prenom" id="prenom" placeholder="prenom" required value="<?= isset($_COOKIE['form_prenom']) ? htmlspecialchars($_COOKIE['form_prenom']) : '' ?>">
 
                 <label for="phone">Numéro de téléphone :</label>
-                <input type="text" name="phone" id="phone" placeholder="Numéro de téléphone" required value="<?= isset($_COOKIE['form_phone']) ? htmlspecialchars($_COOKIE['form_phone']) : '' ?>">
+                <input type="tel" inputmode="tel" autocomplete="tel" name="phone" id="phone" placeholder="Numéro de téléphone" required value="<?= isset($_COOKIE['form_phone']) ? htmlspecialchars($_COOKIE['form_phone']) : '' ?>">
 
                 <label for="instagram">Instagram :</label>
                 <input type="text" name="instagram" id="instagram" placeholder="Instagram" required value="<?= isset($_COOKIE['form_insta']) ? htmlspecialchars($_COOKIE['form_insta']) : '' ?>">
