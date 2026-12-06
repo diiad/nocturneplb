@@ -6,6 +6,7 @@
             <?php require_once __DIR__ . '/legal.php'; if (mentions_legales_pretes($site)): ?>
                 <a href="mentions-legales" class="lien-legal"><?= htmlspecialchars(t('footer.mentions')) ?></a>
             <?php endif; ?>
+            <a href="conditions" class="lien-legal"><?= htmlspecialchars(t('footer.conditions')) ?></a>
             <a href="confidentialite" class="lien-legal"><?= htmlspecialchars(t('footer.confidentialite')) ?></a>
         </div>
         <div class="d-flex align-items-center gap-3">

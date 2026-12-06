@@ -8,7 +8,7 @@ require_once "includes/csrf.php";
 $isAdmin = est_admin();
 $isSuperAdmin = est_super_admin();
 
-$stmt = $pdo->prepare("SELECT id, nom, prenom, email, phone, commentaire, instagram, role, consent_promo, consent_promo_le FROM user WHERE id = :id");
+$stmt = $pdo->prepare("SELECT id, nom, prenom, email, phone, commentaire, instagram, role, consent_promo, consent_promo_le, cgu_acceptees_le FROM user WHERE id = :id");
 $stmt->execute(['id' => $_GET['id']]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$user) {
@@ -96,6 +96,7 @@ $roleModifiable = $idUser !== (int) $_SESSION['id'] && ($isSuperAdmin || !est_su
         <?php if (!empty($user['consent_promo_le'])): ?>
             <span class="opacity-75">depuis le <?= htmlspecialchars((new DateTime($user['consent_promo_le']))->format('d/m/Y à H:i')) ?></span>
         <?php endif; ?>
+        <br><span class="opacity-75">Conditions d'utilisation : <?= !empty($user['cgu_acceptees_le']) ? 'acceptées le ' . htmlspecialchars((new DateTime($user['cgu_acceptees_le']))->format('d/m/Y à H:i')) : 'non acceptées (compte antérieur)' ?></span>
     </p>
 
     <?php require 'includes/if_message.php'; ?>

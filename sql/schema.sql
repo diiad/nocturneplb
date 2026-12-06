@@ -108,6 +108,8 @@ CREATE TABLE `user` (
   `commentaire` text DEFAULT NULL,
   `consent_promo` tinyint(1) NOT NULL DEFAULT 0,
   `consent_promo_le` datetime DEFAULT NULL,
+  `cgu_acceptees_le` datetime DEFAULT NULL,
+  `conditions_vues_le` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `unique_phone` (`phone`),

@@ -38,6 +38,7 @@ return [
     'form.rgpd' => "Vos coordonnées servent uniquement à répondre à votre demande et ne sont transmises à personne. En savoir plus :",
     'footer.mentions' => 'Mentions légales',
     'footer.confidentialite' => 'Confidentialité',
+    'footer.conditions' => "Conditions d'utilisation",
     'type.Marque' => 'Marque',
     'type.Sponsor' => 'Sponsor',
     'type.Partenaire' => 'Partenaire',

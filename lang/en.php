@@ -38,6 +38,7 @@ return [
     'form.rgpd' => 'Your details are only used to reply to your request and are never shared. Learn more:',
     'footer.mentions' => 'Legal notice',
     'footer.confidentialite' => 'Privacy policy',
+    'footer.conditions' => 'Terms of use',
     'type.Marque' => 'Brand',
     'type.Sponsor' => 'Sponsor',
     'type.Partenaire' => 'Partner',

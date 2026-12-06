@@ -36,11 +36,14 @@ $site = [
     // Mentions légales et politique de confidentialité (pages mentions-legales et confidentialite).
     // À COMPLÉTER : un champ vide s'affiche « [à compléter] » sur le site.
     'legal' => [
-        'association' => '',        // nom officiel déclaré en préfecture
+        'association' => 'Paris Lady Basket', // nom officiel déclaré en préfecture (Nocturne PLB est une activité de l'association)
         'siege' => '',              // adresse du siège social
         'rna' => '',                // numéro RNA (W…) ; SIRET si l'association en a un
         'directeur_publication' => '', // en général le ou la président(e)
         'mise_a_jour' => '2026-12-06', // date de la dernière modification des textes légaux
+        // Date de la dernière modification des conditions d'utilisation. La changer affiche un message d'information
+        // aux membres à leur prochaine connexion (pas de nouvelle acceptation demandée).
+        'conditions_mise_a_jour' => '2026-12-06',
         'hebergeur' => 'OVH SAS — 2 rue Kellermann, 59100 Roubaix, France — www.ovhcloud.com',
     ],
 

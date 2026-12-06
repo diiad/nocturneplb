@@ -147,4 +147,4 @@ ul.pagination { background: transparent; width: auto; }
 .consentement input[type="checkbox"] { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; margin-top: .15rem; }
 .consentement em { opacity: .7; }
 .mention-rgpd { font-size: .75rem; opacity: .7; text-align: left; line-height: 1.4; margin: 0; }
-.mention-rgpd a { color: inherit; text-decoration: underline; }
+.mention-rgpd a, .consentement a { color: inherit; text-decoration: underline; }

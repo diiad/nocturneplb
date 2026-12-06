@@ -144,6 +144,10 @@ if(isset($_SESSION["email"])){
                 <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirmer le mot de passe" class="toggle" required>
                 <span class="my-1">Afficher le mot de passe</span><br><input type="checkbox" onclick="TogglePassword()" style="height: 2rem;" class="mx-auto">
 
+                <label class="consentement" for="cgu">
+                    <input type="checkbox" name="cgu" id="cgu" value="1" required>
+                    <span>J'ai lu et j'accepte les <a href="/conditions" target="_blank">conditions d'utilisation</a>, y compris l'absence de remboursement de l'adhésion. <em>Obligatoire.</em></span>
+                </label>
                 <label class="consentement" for="consent_promo">
                     <input type="checkbox" name="consent_promo" id="consent_promo" value="1">
                     <span>J'accepte de recevoir les actualités, événements et offres de Nocturne PLB (y compris celles de ses partenaires, envoyées par l'association) par email, SMS ou message Instagram. <em>Facultatif, modifiable à tout moment depuis mon profil.</em></span>

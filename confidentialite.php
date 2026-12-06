@@ -18,7 +18,7 @@ $maj = DateTime::createFromFormat('Y-m-d', $legal['mise_a_jour']);
 
         <h2>Qui est responsable de vos données ?</h2>
         <p>
-            L'association <?= $asso ?><?= $legal['association'] !== '' ? ' (' . htmlspecialchars($site['nom']) . ')' : '' ?> est responsable des données collectées sur ce site.
+            <?= htmlspecialchars($site['nom']) ?> est une activité de l'association <?= $asso ?>, responsable des données collectées sur ce site.
             Pour toute question : <a href="mailto:<?= $email ?>"><?= $email ?></a>.
         </p>
 

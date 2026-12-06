@@ -75,6 +75,16 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit();
 }
 
+if (($_POST['cgu'] ?? '') !== '1') {
+    setcookie("form_nom", $nom, time() + 60, "/");
+    setcookie("form_prenom", $prenom, time() + 60, "/");
+    setcookie("form_phone", $phone, time() + 60, "/");
+    setcookie("form_email", $email, time() + 60, "/");
+    setcookie("form_insta", $instagram, time() + 60, "/");
+    header("Location: ../signup?error=" . urlencode("Merci d'accepter les conditions d'utilisation pour créer votre compte."));
+    exit();
+}
+
 $phoneNormalise = normaliser_telephone($phone);
 if ($phoneNormalise === null) {
     setcookie("form_nom", $nom, time() + 60, "/");
@@ -149,9 +159,9 @@ $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 $consentPromo = ($_POST['consent_promo'] ?? '') === '1' ? 1 : 0;
 $maintenant = (new DateTime('now', new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
 
-$stmt = $pdo->prepare("INSERT INTO user (nom, prenom, phone, email, password, instagram, consent_promo, consent_promo_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+$stmt = $pdo->prepare("INSERT INTO user (nom, prenom, phone, email, password, instagram, consent_promo, consent_promo_le, cgu_acceptees_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
 try {
-    $ok = $stmt->execute([$nom, $prenom, $phone, $email, $hashedPassword, $instagram, $consentPromo, $consentPromo ? $maintenant : null]);
+    $ok = $stmt->execute([$nom, $prenom, $phone, $email, $hashedPassword, $instagram, $consentPromo, $consentPromo ? $maintenant : null, $maintenant]);
 } catch (PDOException $e) {
     // Doublon inséré entre les vérifications ci-dessus et l'INSERT
     if ($e->getCode() !== '23000') {

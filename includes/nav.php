@@ -42,3 +42,16 @@ $onglets = [
         <?php endforeach; ?>
     </ul>
 </nav>
+<?php if (!empty($_SESSION['conditions_maj'])):
+    // Conditions d'utilisation modifiées depuis la dernière visite : message affiché une fois après la connexion.
+    $dateMaj = DateTime::createFromFormat('Y-m-d', $_SESSION['conditions_maj']);
+    unset($_SESSION['conditions_maj']); ?>
+    <div class="container mt-3">
+        <div class="alert alert-info alert-dismissible fade show mb-0" role="alert">
+            <i class="bi bi-info-circle me-1"></i>
+            Nos <a href="/conditions" class="alert-link">conditions d'utilisation</a> ont été mises à jour<?= $dateMaj ? ' le ' . $dateMaj->format('d/m/Y') : '' ?>.
+            Elles s'appliquent dès maintenant, vous n'avez rien à faire.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    </div>
+<?php endif; ?>
