@@ -120,8 +120,8 @@ ul.pagination { background: transparent; width: auto; }
 
 /* Pages de connexion / inscription */
 .logo-texte { height: 2.6rem; width: auto; margin: 2.5rem auto 1rem; display: block; }
-.logo-rond { height: 5.5rem; width: auto; margin: 1.5rem auto .75rem; display: block; }
-@media (max-width: 480px) { .logo-rond { height: 4.5rem; } }
+.logo-rond { height: 8.25rem; width: auto; margin: 1.5rem auto .75rem; display: block; }
+@media (max-width: 480px) { .logo-rond { height: 6.75rem; } }
 .formulaire { background: rgba(0, 0, 0, .45) !important; border: 1px solid var(--carte-bord); }
 .formulaire h1 { margin-bottom: 1.25rem; }
 .Basdepage a:hover { color: var(--vert) !important; }
