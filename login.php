@@ -133,7 +133,7 @@ exit();
 </head>
 <body>
 <div class="container">
-    <a href="/"><img src="/img/NOCTURNE_blanc.png" alt="Nocturne PLB" class="logo-texte"></a>
+    <a href="/"><img src="/img/logo_rond_blanc.png" alt="Nocturne PLB" class="logo-rond"></a>
     <div class="formulaire main">
 
         <?php require_once 'includes/if_message.php'?>
