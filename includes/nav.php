@@ -2,7 +2,7 @@
 // Barre de navigation de l'espace membre.
 // Ordinateur : barre en haut (logo + liens). Mobile : barre d'onglets fixe en bas.
 require_once __DIR__ . '/roles.php';
-$pageCourante = basename($_SERVER['SCRIPT_NAME'] ?? '', '.php');
+$navScript = basename($_SERVER['SCRIPT_NAME'] ?? '', '.php');
 // Pages rattachées à un onglet
 $parents = [
     'edit_user' => 'users',
@@ -13,7 +13,7 @@ $parents = [
     'admin_liens' => 'admin_site',
     'admin_demandes' => 'admin_site',
 ];
-$ongletActif = $parents[$pageCourante] ?? $pageCourante;
+$ongletActif = $parents[$navScript] ?? $navScript;
 
 // [page, icône Bootstrap Icons, libellé, visible ?]
 $onglets = [
