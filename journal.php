@@ -9,8 +9,16 @@ require_once "includes/csrf.php";
 $peutSupprimer = est_super_admin();
 
 $parPage = 50;
-// Les traces de nettoyage de l'historique ne sont visibles que par les super admins
-$typesVisibles = $peutSupprimer ? ACTIVITE_TYPES : array_diff_key(ACTIVITE_TYPES, ['journal_suppression' => true]);
+// Types masqués selon le rôle : nettoyage de l'historique réservé aux super admins,
+// changements de rôle cachés aux gestionnaires.
+$typesMasques = [];
+if (!$peutSupprimer) {
+    $typesMasques[] = 'journal_suppression';
+}
+if (!est_admin()) {
+    $typesMasques[] = 'role';
+}
+$typesVisibles = array_diff_key(ACTIVITE_TYPES, array_flip($typesMasques));
 $type = isset($_GET['type'], $typesVisibles[$_GET['type']]) ? $_GET['type'] : '';
 $pageCourante = max(1, (int) ($_GET['page'] ?? 1));
 
@@ -20,8 +28,9 @@ if ($type) {
     $conditions[] = 'type = ?';
     $params[] = $type;
 }
-if (!$peutSupprimer) {
-    $conditions[] = "type <> 'journal_suppression'";
+if ($typesMasques) {
+    $conditions[] = 'type NOT IN (' . implode(',', array_fill(0, count($typesMasques), '?')) . ')';
+    array_push($params, ...$typesMasques);
 }
 $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
 
