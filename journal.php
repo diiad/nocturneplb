@@ -3,7 +3,7 @@ session_start();
 require_once "includes/global.php";
 require_once "includes/isset_connection.php";
 require_once "includes/bdd.php";
-require_once "includes/only_admin.php";
+require_once "includes/only_staff.php";
 require_once "includes/activite.php";
 require_once "includes/csrf.php";
 $peutSupprimer = est_super_admin();
@@ -32,7 +32,7 @@ $nbPages = max(1, (int) ceil($total / $parPage));
 $pageCourante = min($pageCourante, $nbPages);
 $offset = ($pageCourante - 1) * $parPage;
 
-$stmt = $pdo->prepare("SELECT id, created_at, type, message, acteur_nom FROM activite $where ORDER BY created_at DESC, id DESC LIMIT $parPage OFFSET $offset");
+$stmt = $pdo->prepare("SELECT id, created_at, type, message, acteur_id, acteur_nom, cible_id, cible_nom FROM activite $where ORDER BY created_at DESC, id DESC LIMIT $parPage OFFSET $offset");
 $stmt->execute($params);
 $lignes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -40,6 +40,17 @@ $couleurs = [
     'inscription' => 'info', 'role' => 'warning', 'adherent' => 'success', 'adherent_perdu' => 'danger',
     'paiement_ajout' => 'light', 'paiement_suppression' => 'danger', 'saison_ajout' => 'secondary', 'saison_suppression' => 'secondary', 'site_modif' => 'primary', 'journal_suppression' => 'dark', 'partenariat' => 'info', 'partenariat_suivi' => 'warning',
 ];
+// Le nom du membre concerné (inscription, rôle, adhésion, paiement) et celui de l'auteur
+// renvoient vers leur fiche edit_user.
+$lienMembre = fn(int $id, string $nomHtml): string => '<a href="edit_user?id=' . $id . '" class="lien-membre">' . $nomHtml . '</a>';
+$messageHtml = function (array $l) use ($lienMembre): string {
+    $html = htmlspecialchars($l['message']);
+    if (!$l['cible_id'] || !$l['cible_nom']) {
+        return $html;
+    }
+    $nom = htmlspecialchars($l['cible_nom']);
+    return preg_replace('/' . preg_quote($nom, '/') . '/u', $lienMembre((int) $l['cible_id'], $nom), $html, 1);
+};
 $urlPage = fn(int $p) => 'journal?' . http_build_query(array_filter(['type' => $type, 'page' => $p > 1 ? $p : null]));
 ?>
 <!DOCTYPE html>
@@ -80,6 +91,9 @@ $urlPage = fn(int $p) => 'journal?' . http_build_query(array_filter(['type' => $
         .evenement .form-check-input { margin-top: .2rem; cursor: pointer; }
         .barre-suppression { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
         .evenement .quand { color: rgba(255, 255, 255, 0.65); font-variant-numeric: tabular-nums; }
+        .evenement .lien-membre { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+        .evenement .lien-membre:hover { opacity: .8; }
+        .evenement .par .lien-membre { color: inherit; font-weight: 500; }
         .evenement .par { color: rgba(255, 255, 255, 0.6); font-size: .875rem; }
         @media (max-width: 576px) {
             .evenement { grid-template-columns: 1fr; }
@@ -154,9 +168,9 @@ $urlPage = fn(int $p) => 'journal?' . http_build_query(array_filter(['type' => $
                 <div class="quand"><?= date('d/m/Y H:i', strtotime($l['created_at'])) ?></div>
                 <div>
                     <span class="badge text-bg-<?= $couleurs[$l['type']] ?? 'secondary' ?> me-1"><?= htmlspecialchars(ACTIVITE_TYPES[$l['type']] ?? $l['type']) ?></span>
-                    <?= htmlspecialchars($l['message']) ?>
+                    <?= $messageHtml($l) ?>
                     <?php if ($l['acteur_nom']): ?>
-                        <div class="par">par <?= htmlspecialchars($l['acteur_nom']) ?></div>
+                        <div class="par">par <?= $l['acteur_id'] ? $lienMembre((int) $l['acteur_id'], htmlspecialchars($l['acteur_nom'])) : htmlspecialchars($l['acteur_nom']) ?></div>
                     <?php endif; ?>
                 </div>
             </div>

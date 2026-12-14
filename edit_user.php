@@ -162,7 +162,7 @@ $roleModifiable = $idUser !== (int) $_SESSION['id'] && ($isSuperAdmin || !est_su
                     <option value="<?= $valeur ?>" <?= (int) $user['role'] === $valeur ? 'selected' : '' ?>><?= $libelle ?></option>
                 <?php endforeach; ?>
             </select>
-            <p class="form-text text-white-50 mt-2 mb-0">Gestionnaire : membres et paiements. Administrateur : accès complet (stats, site, journal).<?= $isSuperAdmin ? ' Super admin : comme administrateur, et peut supprimer des éléments du journal.' : '' ?></p>
+            <p class="form-text text-white-50 mt-2 mb-0">Gestionnaire : membres, paiements et journal. Administrateur : accès complet (stats, site, journal).<?= $isSuperAdmin ? ' Super admin : comme administrateur, et peut supprimer des éléments du journal.' : '' ?></p>
             <button type="submit" class="custom-btn mt-4" onclick="return confirm('Confirmer le changement de rôle ?');">Changer le rôle</button>
         </form>
         <?php endif; ?>

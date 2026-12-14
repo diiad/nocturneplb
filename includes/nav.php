@@ -22,7 +22,7 @@ $onglets = [
     ['users', 'people', 'Membres', est_staff()],
     ['paiement', 'cash-coin', 'Paiement', est_staff()],
     ['admin_site', 'window', 'Site', est_admin()],
-    ['journal', 'clock-history', 'Journal', est_admin()],
+    ['journal', 'clock-history', 'Journal', est_staff()],
     ['profil', 'person-circle', 'Profil', true],
 ];
 ?>
